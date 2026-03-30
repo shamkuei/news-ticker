@@ -1,0 +1,4 @@
+# Database infrastructure (to be implemented)
+# - Connection pool
+# - Migrations
+# - ORM setup (Prisma/TypeORM/etc)
