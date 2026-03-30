@@ -2,8 +2,12 @@
 
 import { createApp } from './app';
 import { config, logger } from './core';
+import { registerNewsListeners } from './features/ticker';
 
 const startServer = async () => {
+  // Register event listeners before starting server
+  registerNewsListeners();
+
   const app = createApp();
 
   app.listen(config.port, () => {

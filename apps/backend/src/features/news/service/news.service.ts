@@ -4,6 +4,7 @@ import { NotFoundError } from '../../../../core/errors';
 import { newsRepository } from '../repository/news.repository';
 import { CreateNewsDto, UpdateNewsDto, NewsQueryParams } from '../model/news.dto';
 import { News } from '../model/news.model';
+import { eventBus, EventNames } from '../../../../core/event-bus';
 
 export class NewsService {
   async getAll(): Promise<News[]> {
@@ -19,7 +20,20 @@ export class NewsService {
   }
 
   async create(dto: CreateNewsDto): Promise<News> {
-    return newsRepository.create(dto);
+    const news = await newsRepository.create(dto);
+
+    // Emit event after creation
+    eventBus.emit(EventNames.NEWS_CREATED, {
+      timestamp: new Date(),
+      news: {
+        id: news.id,
+        headline: news.headline,
+        category: news.category,
+        priority: news.priority,
+      },
+    });
+
+    return news;
   }
 
   async update(id: string, dto: UpdateNewsDto): Promise<News> {
@@ -28,6 +42,19 @@ export class NewsService {
       throw new NotFoundError(`News with id "${id}" not found`);
     }
     const updated = await newsRepository.update(id, dto);
+
+    // Emit event after update
+    eventBus.emit(EventNames.NEWS_UPDATED, {
+      timestamp: new Date(),
+      news: {
+        id: updated!.id,
+        headline: updated!.headline,
+        category: updated!.category,
+        priority: updated!.priority,
+        isActive: updated!.isActive,
+      },
+    });
+
     return updated!;
   }
 
@@ -37,6 +64,12 @@ export class NewsService {
       throw new NotFoundError(`News with id "${id}" not found`);
     }
     await newsRepository.delete(id);
+
+    // Emit event after deletion
+    eventBus.emit(EventNames.NEWS_DELETED, {
+      timestamp: new Date(),
+      newsId: id,
+    });
   }
 }
 
