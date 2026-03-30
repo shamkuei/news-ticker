@@ -4,6 +4,7 @@ import express, { Application } from 'express';
 import { errorHandler } from './core/errors';
 import { requestLogger } from './shared/middleware';
 import newsRoutes from './features/news/routes';
+import tickerRoutes from './features/ticker/routes';
 
 export const createApp = (): Application => {
   const app = express();
@@ -22,6 +23,7 @@ export const createApp = (): Application => {
 
   // Feature routes
   app.use('/api/news', newsRoutes);
+  app.use('/api/ticker', tickerRoutes);
 
   // 404 handler
   app.use((_req, res) => {
